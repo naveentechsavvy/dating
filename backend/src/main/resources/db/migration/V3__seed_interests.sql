@@ -1,0 +1,66 @@
+-- Initial interest catalog. Admins will manage it from the admin panel (Phase 7).
+INSERT INTO interests (name, category) VALUES
+    -- Active
+    ('Hiking', 'Active'),
+    ('Running', 'Active'),
+    ('Cycling', 'Active'),
+    ('Yoga', 'Active'),
+    ('Gym', 'Active'),
+    ('Swimming', 'Active'),
+    ('Football', 'Active'),
+    ('Cricket', 'Active'),
+    ('Badminton', 'Active'),
+    ('Dancing', 'Active'),
+    ('Climbing', 'Active'),
+    -- Creative
+    ('Photography', 'Creative'),
+    ('Painting', 'Creative'),
+    ('Writing', 'Creative'),
+    ('Music production', 'Creative'),
+    ('Singing', 'Creative'),
+    ('Playing an instrument', 'Creative'),
+    ('Design', 'Creative'),
+    ('Crafts', 'Creative'),
+    -- Food and drink
+    ('Cooking', 'Food and drink'),
+    ('Baking', 'Food and drink'),
+    ('Coffee', 'Food and drink'),
+    ('Tea', 'Food and drink'),
+    ('Street food', 'Food and drink'),
+    ('Trying new restaurants', 'Food and drink'),
+    ('Vegetarian food', 'Food and drink'),
+    -- Going out
+    ('Concerts', 'Going out'),
+    ('Theatre', 'Going out'),
+    ('Museums', 'Going out'),
+    ('Stand-up comedy', 'Going out'),
+    ('Board game nights', 'Going out'),
+    ('Karaoke', 'Going out'),
+    -- Staying in
+    ('Movies', 'Staying in'),
+    ('TV series', 'Staying in'),
+    ('Reading', 'Staying in'),
+    ('Video games', 'Staying in'),
+    ('Podcasts', 'Staying in'),
+    ('Gardening', 'Staying in'),
+    ('Anime', 'Staying in'),
+    -- Travel and outdoors
+    ('Travel', 'Travel and outdoors'),
+    ('Road trips', 'Travel and outdoors'),
+    ('Camping', 'Travel and outdoors'),
+    ('Beaches', 'Travel and outdoors'),
+    ('Mountains', 'Travel and outdoors'),
+    -- Values and causes
+    ('Volunteering', 'Values and causes'),
+    ('Environment', 'Values and causes'),
+    ('Animal welfare', 'Values and causes'),
+    ('Spirituality', 'Values and causes'),
+    -- Learning
+    ('Languages', 'Learning'),
+    ('Science', 'Learning'),
+    ('Technology', 'Learning'),
+    ('History', 'Learning'),
+    ('Entrepreneurship', 'Learning'),
+    -- Pets
+    ('Dogs', 'Pets'),
+    ('Cats', 'Pets');

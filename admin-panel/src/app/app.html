@@ -1,0 +1,49 @@
+@if (auth.isSignedIn()) {
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand__mark"><app-icon name="heart" [size]="18" /></span>
+        <span class="brand__name">Admin Panel</span>
+      </div>
+
+      <nav class="sidenav" aria-label="Main">
+        @for (group of groups(); track group.name) {
+          <p class="sidenav__group">{{ group.name }}</p>
+          @for (item of group.items; track item.path) {
+            <a
+              [routerLink]="item.path"
+              routerLinkActive="is-active"
+              [routerLinkActiveOptions]="{ exact: item.path === '/' }"
+              ><app-icon [name]="item.icon" />{{ item.label }}</a
+            >
+          }
+        }
+      </nav>
+
+      @if (auth.admin(); as admin) {
+        <div class="account">
+          <span class="account__avatar" aria-hidden="true">{{ initials() }}</span>
+          <span class="account__who">
+            <span class="account__name">{{ admin.displayName }}</span>
+            <span class="account__role">{{ label(admin.role) }}</span>
+          </span>
+          <button type="button" class="icon-button" title="Sign out" aria-label="Sign out" (click)="auth.logout()">
+            <app-icon name="logout" />
+          </button>
+        </div>
+      }
+    </aside>
+
+    <main class="content">
+      <router-outlet />
+    </main>
+  </div>
+} @else {
+  <header class="topbar">
+    <span class="brand__mark"><app-icon name="heart" [size]="18" /></span>
+    <span class="topbar__title">Admin Panel</span>
+  </header>
+  <main class="content content--centered">
+    <router-outlet />
+  </main>
+}

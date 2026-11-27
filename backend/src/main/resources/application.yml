@@ -1,0 +1,138 @@
+spring:
+  application:
+    name: dating-backend
+  config:
+    # Local development reads the same .env file used by Docker Compose.
+    # In other environments, provide these values as real environment variables.
+    import: optional:file:../infrastructure/.env[.properties]
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_HOST:localhost}:${POSTGRES_PORT:5432}/${POSTGRES_DB}
+    username: ${POSTGRES_USER}
+    password: ${POSTGRES_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      # Schema is owned by Flyway; Hibernate only validates entity mappings against it.
+      ddl-auto: validate
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+  flyway:
+    enabled: true
+    locations: classpath:db/migration
+  data:
+    redis:
+      host: ${VALKEY_HOST:localhost}
+      port: ${VALKEY_PORT:6379}
+      password: ${VALKEY_PASSWORD:}
+  mail:
+    # Mailpit in local development (http://localhost:8025). Use a real SMTP relay elsewhere.
+    host: ${MAIL_HOST:localhost}
+    port: ${MAIL_PORT:${MAILPIT_SMTP_PORT:1025}}
+    username: ${MAIL_USERNAME:}
+    password: ${MAIL_PASSWORD:}
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+  jackson:
+    default-property-inclusion: non_null
+
+server:
+  port: ${SERVER_PORT:8080}
+  shutdown: graceful
+  error:
+    include-message: never
+    include-stacktrace: never
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+      probes:
+        enabled: true
+  health:
+    # Email is not needed to serve the API, so an SMTP outage must not mark the service DOWN.
+    mail:
+      enabled: false
+
+springdoc:
+  api-docs:
+    enabled: ${API_DOCS_ENABLED:true}
+  swagger-ui:
+    enabled: ${API_DOCS_ENABLED:true}
+    path: /swagger-ui.html
+
+app:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+  jwt:
+    # At least 32 bytes. Generate one with: openssl rand -base64 48
+    secret: ${JWT_SECRET}
+    issuer: dating-app
+    access-token-ttl: 15m
+    refresh-token-ttl: 30d
+  otp:
+    ttl: 10m
+    max-attempts: 5
+    resend-cooldown: 60s
+    mail-from: ${OTP_MAIL_FROM:no-reply@dating-app.local}
+    # No SMS provider is integrated. When true, SMS codes are written to the server log
+    # (development only). When false, phone-number sign-up is refused.
+    sms-mock-enabled: ${OTP_SMS_MOCK_ENABLED:false}
+    # Development only: a 6-digit code that every challenge uses instead of a random one.
+    # Empty by default; refused at startup unless sms-mock-enabled is true.
+    dev-fixed-code: ${OTP_DEV_FIXED_CODE:}
+  legal:
+    # Version of the Terms and Privacy Policy that users accept at registration.
+    policy-version: ${LEGAL_POLICY_VERSION:2026-11}
+  rate-limit:
+    register-per-ip: 10           # per hour
+    login-failures-per-account: 10 # per 15 minutes
+    login-per-ip: 50              # per 15 minutes
+    otp-send-per-destination: 5   # per hour
+    password-reset-per-account: 5 # per hour
+    password-reset-per-ip: 20     # per hour
+  premium:
+    # Free accounts may like this many people per UTC day.
+    free-daily-likes: ${PREMIUM_FREE_DAILY_LIKES:50}
+    # true: free accounts see how many people like them, Premium shows who.
+    likes-list-requires-premium: ${PREMIUM_LIKES_LIST_REQUIRES_PREMIUM:true}
+    # Super Likes per UTC day.
+    free-daily-super-likes: ${PREMIUM_FREE_DAILY_SUPER_LIKES:1}
+    premium-daily-super-likes: ${PREMIUM_DAILY_SUPER_LIKES:5}
+  contacts:
+    # "Hide me from my contacts". At least 32 characters; empty turns the feature off. Changing it later
+    # makes existing hidden-contact lists stop matching until people turn the feature on again.
+    hash-secret: ${CONTACTS_HASH_SECRET:}
+    # Calling code added to numbers saved without one (91 = India).
+    default-country-code: ${CONTACTS_DEFAULT_COUNTRY_CODE:91}
+  payments:
+    razorpay:
+      # All three must be set for purchases to be available. Webhook URL: /api/v1/webhooks/razorpay
+      key-id: ${RAZORPAY_KEY_ID:}
+      key-secret: ${RAZORPAY_KEY_SECRET:}
+      webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:}
+  admin:
+    # Creates the first SUPER_ADMIN on startup, only while no admin exists. Remove both afterwards.
+    bootstrap-email: ${ADMIN_BOOTSTRAP_EMAIL:}
+    bootstrap-password: ${ADMIN_BOOTSTRAP_PASSWORD:}
+  push:
+    fcm:
+      # Path to a Firebase service-account JSON key. Empty = push notifications off (in-app still works).
+      service-account-file: ${FCM_SERVICE_ACCOUNT_FILE:}
+  storage:
+    endpoint: ${S3_ENDPOINT:http://localhost:${MINIO_API_PORT:9000}}
+    region: ${S3_REGION:us-east-1}
+    access-key: ${S3_ACCESS_KEY:${MINIO_ROOT_USER:}}
+    secret-key: ${S3_SECRET_KEY:${MINIO_ROOT_PASSWORD:}}
+    bucket: ${S3_BUCKET:dating-media}
+
+logging:
+  pattern:
+    level: "%5p [%X{requestId:-}]"

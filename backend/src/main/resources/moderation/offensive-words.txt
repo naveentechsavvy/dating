@@ -1,0 +1,70 @@
+# Words and phrases that trigger the "Are you sure?" warning before a chat message is sent.
+# One per line, lower case. Matched as whole words (or whole phrases), ignoring case.
+# A match never blocks a message: the sender can confirm, and the message is then flagged for the
+# admin "flagged accounts" rules. Lines starting with # are comments.
+
+# insults
+idiot
+stupid
+moron
+loser
+dumb
+ugly
+fat cow
+pig
+bitch
+bastard
+slut
+whore
+skank
+retard
+retarded
+creep
+psycho
+worthless
+pathetic
+disgusting
+
+# profanity aimed at someone
+fuck you
+fuck off
+f off
+screw you
+piss off
+shut up
+go to hell
+asshole
+dickhead
+motherfucker
+son of a bitch
+
+# threats and self-harm encouragement
+kill yourself
+kys
+go die
+i will kill you
+i'll kill you
+i will hurt you
+i know where you live
+
+# common romanized Hindi/Tamil abuse
+chutiya
+chutiye
+madarchod
+behenchod
+bhenchod
+bhosdike
+randi
+harami
+kamina
+gandu
+saala kutta
+kutti
+kutta
+punda
+pundai
+otha
+thevdiya
+koothi
+baadu
+loosu
