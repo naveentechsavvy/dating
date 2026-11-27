@@ -497,6 +497,8 @@ Your data is kept. **Never run `docker compose down -v`**, because the `-v` dele
 
 ## 7. Testing on a phone
 
+### 7.1 Android phone
+
 The phone needs the backend running on your PC, on the **same Wi-Fi**.
 
 1. **Once:** allow the backend through Windows Firewall. In PowerShell as Administrator:
@@ -519,6 +521,90 @@ The phone needs the backend running on your PC, on the **same Wi-Fi**.
 - The Android emulator reaches the PC at `http://10.0.2.2:8080`, which is the default, so no `--dart-define` is needed there.
 
 **A good end-to-end test:** create account A on the phone and account B in the browser, with opposite gender preferences, nearby, and in matching age ranges. Like each other to match, chat, and send a voice message from the phone. Put the phone app in the background and send a message from the browser: a push notification should arrive. Then suspend A in the admin panel; the phone loses access on its next action.
+
+### 7.2 iPhone and iOS Simulator
+
+**Status:** the iOS project is set up, but the app **has not been built or run on iOS yet**, because iOS apps can only be built on a Mac. Treat the first iOS run as a test of the build itself.
+
+What's already in place (`mobile-app/ios/`):
+- Bundle ID `com.datingapp.datingApp`, minimum iOS 13.0 (this may need raising, see the table at the end of this section).
+- Permission prompts for the camera, photo library, microphone, contacts and location (`ios/Runner/Info.plist`).
+- Plain HTTP is allowed only to local addresses (`NSAllowsLocalNetworking`), so a debug build can reach the backend on your network.
+- Push notifications are **off on iOS** on purpose (`core/push/push_messaging.dart`). Everything else works without Firebase on iOS.
+
+**What you need**
+
+| Item | Notes |
+|---|---|
+| A Mac | Recent macOS, able to run the current Xcode. Windows can't build iOS apps |
+| Xcode (Mac App Store) | Open it once to accept the licence and install the iOS platform and Simulator |
+| Flutter 3.44+ on the Mac | `flutter doctor` should show a green tick for Xcode |
+| CocoaPods | `brew install cocoapods` (or `sudo gem install cocoapods`). Not needed if `flutter doctor` reports Swift Package Manager is in use |
+| A free Apple ID | Only for a real iPhone. A free ID is enough; the installed app stops opening after 7 days and must be reinstalled |
+| A USB cable | For the first install on a real iPhone |
+
+**Where the backend runs.** Choose one:
+- **On the Windows PC (simplest):** start it as in [section 6](#6-daily-start-and-stop) and open the firewall as in [7.1](#71-android-phone), steps 1–3. The Mac only builds the app. Use the PC's Wi-Fi address as `API_BASE_URL`, **even for the Simulator**, because `localhost` on the Mac doesn't reach the PC.
+- **On the Mac:** copy the project, install Java 21 and Docker Desktop, then do the same steps as sections 5 and 6 with Mac commands (`cp .env.example .env`, `./mvnw spring-boot:run`). The Simulator can then use the default `http://localhost:8080`, so no `--dart-define` is needed. A real iPhone still needs the Mac's Wi-Fi address (System Settings → Wi-Fi → Details).
+
+**Step 1: prepare the project (once, on the Mac)**
+```
+cd mobile-app
+flutter pub get
+flutter doctor
+```
+If you use CocoaPods, run `cd ios && pod install && cd ..`. `flutter run` also does this for you.
+
+**Step 2a: run on the iOS Simulator**
+```
+open -a Simulator
+flutter devices                      # note the simulator's id
+flutter run -d <simulator-id>        # backend on the Mac
+flutter run -d <simulator-id> --dart-define=API_BASE_URL=http://<PC-IP>:8080   # backend on the Windows PC
+```
+Simulator limits: no real camera (pick photos from the gallery instead, and drag images onto the Simulator to add them), set a location with **Features → Location → Custom Location**, and the microphone uses the Mac's.
+
+**Step 2b: run on a real iPhone**
+1. Connect the iPhone by USB, unlock it, and tap **Trust This Computer**.
+2. Open `mobile-app/ios/Runner.xcworkspace` in Xcode (the `.xcworkspace`, not the `.xcodeproj`).
+3. Select **Runner** → **Signing & Capabilities**. Tick **Automatically manage signing** and choose your Apple ID under **Team** (Xcode → Settings → Accounts to add it).
+4. If Xcode says the bundle ID is taken, change it to something unique, such as `com.datingapp.datingApp.<yourname>`. Change it only in Xcode; nothing else depends on it while push is off on iOS.
+5. On the iPhone (iOS 16+), turn on **Settings → Privacy & Security → Developer Mode** and restart when asked.
+6. Run, from the `mobile-app` folder:
+   ```
+   flutter devices                   # note the iPhone's id
+   flutter run -d <iphone-id> --dart-define=API_BASE_URL=http://<backend-IP>:8080
+   ```
+7. The first time, iOS blocks the app as "Untrusted Developer". Open **Settings → General → VPN & Device Management**, tap your Apple ID and choose **Trust**, then run again.
+8. When the app asks to find devices on your **local network**, tap **Allow**, or it can't reach the backend. To change this later: Settings → Privacy & Security → Local Network.
+
+Use a **debug** build (`flutter run` is debug by default). Release builds need HTTPS and a paid Apple Developer account.
+
+**What to test on iOS**
+
+Do the end-to-end test from 7.1 with the iPhone as account A, and also check:
+- [ ] Sign up, enter the code (`123456` with the dev fixed code), and finish onboarding.
+- [ ] The permission prompts appear and work: location, photo library, camera, microphone, contacts.
+- [ ] Upload photos from the gallery and the camera, and do the selfie check (real iPhone only for the camera).
+- [ ] Swipe, match, and chat in real time with the browser account (messages, typing indicator, reactions, photos).
+- [ ] Record a voice message on the iPhone and play it in the browser, and the other way round.
+- [ ] Share a date plan (the iOS share sheet opens).
+- [ ] Hide from contacts → "Update from my contacts".
+- [ ] Close and reopen the app: you are still signed in (tokens are kept in the iOS Keychain).
+- [ ] Dark mode follows the iPhone's setting.
+- [ ] **Expected:** no push notifications on iOS. New messages appear when you open the app.
+
+**Common problems on iOS**
+
+| Problem | Fix |
+|---|---|
+| `pod install` says a pod needs a higher minimum deployment target | The Firebase packages may need iOS 15 or later. In `ios/Podfile`, set `platform :ios, '15.0'`. In Xcode, set **Runner → General → Minimum Deployments** to 15.0. Then run `pod install` again |
+| "Signing for Runner requires a development team" | Choose your Apple ID under **Team** (step 2b.3) |
+| "Untrusted Developer" | Trust your Apple ID on the iPhone (step 2b.7) |
+| "Can't reach the server" | Check `http://<backend-IP>:8080/actuator/health` in Safari on the iPhone. Check that you passed `--dart-define`, that Local Network is allowed, and that the PC firewall rule exists |
+| The app stops opening after a week | Apps signed with a free Apple ID expire after 7 days. Run `flutter run` again |
+
+**Push notifications on iOS (not set up yet).** These need a paid Apple Developer account. You would add an iOS app to the Firebase project `dating-app-ad039`, upload an APNs key, add `GoogleService-Info.plist` to `ios/Runner`, turn on the Push Notifications and Background Modes capabilities in Xcode, and enable iOS in `core/push/push_messaging.dart`. This is code work for a later phase.
 
 ---
 
